@@ -1,0 +1,606 @@
+﻿<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六合彩特码波段记账器 (独立本金超级版)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #e4eae6;
+            margin: 0;
+            padding: 15px;
+            color: #2c3531;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 15px;
+        }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .card {
+            background-color: #f4f7f5;
+            border: 1px solid #cfd9d2;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(44, 53, 49, 0.06);
+            margin-bottom: 15px;
+        }
+        h3 { margin-top: 0; border-bottom: 2px solid #dfe6e1; padding-bottom: 6px; font-size: 16px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; }
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 8px;
+            background-color: #ffffff;
+            border: 1px solid #b8c7be;
+            color: #1f2924;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 6px;
+            padding: 4px 0;
+        }
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+        .amt-input {
+            width: 65px !important;
+            padding: 3px 5px !important;
+            font-size: 12px !important;
+            text-align: center;
+            border: 1px solid #ccd0d5;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        button {
+            background-color: #2e6f56;
+            border: 1px solid #2e6f56;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #245844; }
+        .btn { width: 100%; padding: 10px; font-size: 15px; margin-top: 5px; }
+        .btn-action { width: auto; padding: 5px 10px; font-size: 12px; }
+        .btn-import { background-color: #3b7a9e !important; border-color: #3b7a9e !important; }
+        .btn-import:hover { background-color: #2d607d !important; }
+        .btn-danger { background-color: #d9433b !important; border-color: #d9433b !important; width: auto; padding: 4px 8px; font-size: 11px; }
+        .btn-danger:hover { background-color: #b5322b !important; }
+
+        .summary-box { display: flex; justify-content: space-between; background: #eaf0ec; padding: 12px; border-radius: 8px; margin-top: 5px; }
+        .stat { text-align: center; flex: 1; }
+        .stat-val { font-size: 18px; font-weight: bold; margin-top: 4px; }
+        .green { color: #28a745; }
+        .red { color: #dc3545; }
+        
+        .title-with-ball { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .ball-display-container { display: inline-flex; align-items: center; min-height: 34px; }
+        .m6-ball {
+            display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; color: white; font-weight: bold; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.18); text-shadow: 0 1px 1px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out;
+        }
+        @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        .ball-red { background: radial-gradient(circle at 30% 30%, #ff5b52, #d61b10); }
+        .ball-green { background: radial-gradient(circle at 30% 30%, #52d66b, #139c2a); }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #5296ff, #105cd6); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+        th, td { border-bottom: 1px solid #dfe6e1; padding: 8px; text-align: left; vertical-align: middle; }
+        th { background: #eaf0ec; white-space: nowrap; }
+
+        /* 手机端下注组合折叠样式 */
+        .bets-cell { max-width: 220px; }
+        .bets-collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-all;
+            font-size: 12px;
+            color: #4a5550;
+        }
+        .bets-expanded {
+            display: block;
+            word-break: break-all;
+            font-size: 12px;
+            color: #2c3531;
+            line-height: 1.5;
+        }
+        .toggle-bets-btn {
+            background-color: #dce7e0 !important;
+            color: #2e6f56 !important;
+            border: 1px solid #b8c7be !important;
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 4px;
+            margin-top: 3px;
+            display: inline-block;
+        }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .card { padding: 10px; }
+            th, td { padding: 6px 4px; font-size: 12px; }
+            .bets-cell { max-width: 105px; }
+            .stat-val { font-size: 15px; }
+        }
+
+        /* 玩法选项框色彩区分 */
+        .opt-red { background-color: #fae6e6 !important; border: 1px solid #e2b4b4 !important; }
+        .opt-green { background-color: #e6f4ec !important; border: 1px solid #b4d8c3 !important; }
+        .opt-blue { background-color: #e6effa !important; border: 1px solid #b4cce8 !important; }
+        .opt-odd-even { background-color: #f4efe6 !important; border: 1px solid #dcd0b8 !important; }
+        .opt-big-small { background-color: #ece8f6 !important; border: 1px solid #c9c0e2 !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align:center; margin-bottom:15px; font-size:20px;">六合彩特码波段记账器</h1>
+    
+    <!-- 长期资产统计面板 -->
+    <div class="card">
+        <h3>📊 长期累计资产总计</h3>
+        <div class="summary-box">
+            <div class="stat">
+                <div>总投入成本</div>
+                <div class="stat-val" id="totalCostAll">$0</div>
+            </div>
+            <div class="stat">
+                <div>总中奖派彩</div>
+                <div class="stat-val" id="totalPayoutAll">$0</div>
+            </div>
+            <div class="stat">
+                <div>净盈亏统计</div>
+                <div class="stat-val" id="netProfitAll">$0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 开启左右双列布局网格 -->
+    <div class="grid">
+        <!-- 左侧录入卡片 -->
+        <div class="card">
+            <h3>📝 新增今日下注记录</h3>
+            <div class="form-group">
+                <label>选择日期：</label>
+                <input type="date" id="recordDate">
+            </div>
+
+            <!-- 勾选与独立本金输入区域 -->
+            <div class="form-group" style="background: #eaf0ec; padding: 10px; border-radius: 8px; border: 1px dashed #b8c7be;">
+                <div style="font-size: 12px; font-weight: bold; color: #cc241d; margin-bottom: 4px;">🔴 红绿蓝波基础组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-red">
+                        <label class="checkbox-label"><input type="checkbox" value="red" class="wave-chk" onchange="runCalculation()">红波(17号)</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_red" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-green">
+                        <label class="checkbox-label"><input type="checkbox" value="green" class="wave-chk" onchange="runCalculation()">绿波(16号)</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_green" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-blue">
+                        <label class="checkbox-label"><input type="checkbox" value="blue" class="wave-chk" onchange="runCalculation()">蓝波(16号)</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_blue" oninput="runCalculation()">
+                    </div>
+                </div>
+
+                <div style="font-size: 12px; font-weight: bold; color: #555; margin: 6px 0 4px 0;">🌓 单双大小组（小1-24，大25-49）：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-odd-even">
+                        <label class="checkbox-label"><input type="checkbox" value="b_dan" class="wave-chk" onchange="runCalculation()">单数包</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_dan" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-odd-even">
+                        <label class="checkbox-label"><input type="checkbox" value="b_shuang" class="wave-chk" onchange="runCalculation()">双数包</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_shuang" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-big-small">
+                        <label class="checkbox-label"><input type="checkbox" value="b_da" class="wave-chk" onchange="runCalculation()">大数包</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_da" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-big-small">
+                        <label class="checkbox-label"><input type="checkbox" value="b_xiao" class="wave-chk" onchange="runCalculation()">小数包</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_xiao" oninput="runCalculation()">
+                    </div>
+                </div>
+
+                <div style="font-size: 12px; font-weight: bold; color: #555; margin: 6px 0 4px 0;">🧬 复合色彩单双精选组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-red">
+                        <label class="checkbox-label"><input type="checkbox" value="r_dan" class="wave-chk" onchange="runCalculation()">红单</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_r_dan" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-red">
+                        <label class="checkbox-label"><input type="checkbox" value="r_shuang" class="wave-chk" onchange="runCalculation()">红双</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_r_shuang" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-green">
+                        <label class="checkbox-label"><input type="checkbox" value="g_dan" class="wave-chk" onchange="runCalculation()">绿单</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_g_dan" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-green">
+                        <label class="checkbox-label"><input type="checkbox" value="g_shuang" class="wave-chk" onchange="runCalculation()">绿双</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_g_shuang" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-blue">
+                        <label class="checkbox-label"><input type="checkbox" value="b_dan_c" class="wave-chk" onchange="runCalculation()">蓝单</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_dan_c" oninput="runCalculation()">
+                    </div>
+                    <div class="item-row opt-blue">
+                        <label class="checkbox-label"><input type="checkbox" value="b_shuang_c" class="wave-chk" onchange="runCalculation()">蓝双</label>
+                        <input type="number" placeholder="金额" class="amt-input" id="amt_b_shuang_c" oninput="runCalculation()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>下注详情明细：</label>
+                <input type="text" id="betsDetail" placeholder="勾选玩法并在其后填写金额即可完成自动加总" oninput="updatePreview()">
+            </div>
+            
+            <div class="form-group">
+                <div class="title-with-ball">
+                    <label style="margin-bottom: 0;">开奖特码：</label>
+                    <div class="ball-display-container" id="ballDisplayContainer"></div>
+                </div>
+                <input type="number" id="winBall" min="1" max="49" placeholder="输入开出的特别号码" oninput="updatePreview(); updateBallDisplay();">
+            </div>
+            
+            <button class="btn" onclick="addRecord()">计算并保存今日数据</button>
+        </div>
+
+        <!-- 右侧本期盈亏即时预览卡片 -->
+        <div class="card">
+            <h3>🔍 本期盈亏即时预览</h3>
+            <table style="margin-bottom: 10px;" id="previewTable">
+                <tr><td>本期总下注号码数：</td><td id="preCount" style="font-weight:bold;">0 个</td></tr>
+                <tr><td>本期总成本：</td><td id="preCost" style="font-weight:bold;">$0</td></tr>
+                <tr><td>中奖号码下注本金：</td><td id="preWinBet" style="font-weight:bold;">$0</td></tr>
+                <tr><td>本期总派彩 (47倍)：</td><td id="prePayout" style="font-weight:bold; color:#28a745;">$0</td></tr>
+                <tr><td>本期净盈亏：</td><td id="preNet" style="font-size:16px; font-weight:bold;">$0</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- 底部历史账目卡片 -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="border:none; margin:0; padding:0;">📜 每日历史投注流水账</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-action" onclick="exportBackupJSON()">💾 备份数据</button>
+                <button class="btn-action btn-import" onclick="document.getElementById('importJsonInput').click()">📂 恢复数据</button>
+                <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+                <button class="btn-action" onclick="exportToExcel()">📊 导出表格</button>
+                <button class="btn-danger" onclick="clearAllData()">清空</button>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>下注组合</th>
+                        <th>特码</th>
+                        <th>成本</th>
+                        <th>派彩</th>
+                        <th>净盈亏</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    // 官方标准香港六合彩红、绿、蓝波划分
+    const redBalls = ["01","02","07","08","12","13","18","19","23","24","29","30","34","35","40","45","46"];
+    const greenBalls = ["05","06","11","16","17","21","22","27","28","32","33","38","39","43","44","49"];
+    const blueBalls = ["03","04","09","10","14","15","20","25","26","31","36","37","41","42","47","48"];
+    const allBalls = Array.from({length: 49}, (_, i) => (i + 1).toString().padStart(2, '0'));
+
+    // 波段号码映射表
+    const waveGroups = {
+        red: redBalls,
+        green: greenBalls,
+        blue: blueBalls,
+        b_dan: allBalls.filter(n => parseInt(n) % 2 === 1),
+        b_shuang: allBalls.filter(n => parseInt(n) % 2 === 0),
+        b_da: allBalls.filter(n => parseInt(n) >= 25),
+        b_xiao: allBalls.filter(n => parseInt(n) <= 24),
+        r_dan: redBalls.filter(n => parseInt(n) % 2 === 1),
+        r_shuang: redBalls.filter(n => parseInt(n) % 2 === 0),
+        g_dan: greenBalls.filter(n => parseInt(n) % 2 === 1),
+        g_shuang: greenBalls.filter(n => parseInt(n) % 2 === 0),
+        b_dan_c: blueBalls.filter(n => parseInt(n) % 2 === 1),
+        b_shuang_c: blueBalls.filter(n => parseInt(n) % 2 === 0)
+    };
+
+    // 载入本地缓存账目
+    let historyRecords = JSON.parse(localStorage.getItem('m6_records')) || [];
+
+    // 页面加载初始化
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('recordDate').value = new Date().toISOString().slice(0, 10);
+        updatePreview();
+        renderPage();
+    });
+
+    // 勾选波段并自动加总金额
+    function runCalculation() {
+        let betMap = {};
+        document.querySelectorAll('.wave-chk').forEach(chk => {
+            if (chk.checked) {
+                let key = chk.value;
+                let amt = parseFloat(document.getElementById('amt_' + key).value) || 0;
+                if (amt > 0 && waveGroups[key]) {
+                    waveGroups[key].forEach(num => {
+                        betMap[num] = (betMap[num] || 0) + amt;
+                    });
+                }
+            }
+        });
+
+        let sortedKeys = Object.keys(betMap).sort((a, b) => parseInt(a) - parseInt(b));
+        let detailArr = sortedKeys.map(num => `${num}-${betMap[num]}`);
+        document.getElementById('betsDetail').value = detailArr.join(', ');
+        updatePreview();
+    }
+
+    // 动态生成对应的立体开奖彩球
+    function updateBallDisplay() {
+        let winBallInput = document.getElementById('winBall').value.trim();
+        let container = document.getElementById('ballDisplayContainer');
+        container.innerHTML = ''; 
+        if (!winBallInput) return;
+        let num = parseInt(winBallInput);
+        if (isNaN(num) || num < 1 || num > 49) return;
+
+        let formattedNum = winBallInput.padStart(2, '0');
+        let ballClass = '';
+        if (redBalls.includes(formattedNum)) ballClass = 'ball-red';
+        if (greenBalls.includes(formattedNum)) ballClass = 'ball-green';
+        if (blueBalls.includes(formattedNum)) ballClass = 'ball-blue';
+        if (ballClass) container.innerHTML = '<div class="m6-ball ' + ballClass + '">' + formattedNum + '</div>';
+    }
+
+    function parseBets(betsStr) {
+        let bets = [];
+        if (!betsStr) return bets;
+        let pairs = betsStr.split(/[,，]/);
+        for (let pair of pairs) {
+            let parts = pair.split('-');
+            if (parts.length === 2) {
+                let ball = parts[0].trim();
+                let amount = parseFloat(parts[1].trim()) || 0;
+                if (ball && amount > 0) bets.push({ ball: ball, amount: amount });
+            }
+        }
+        return bets;
+    }
+
+    function calculateSinglePeriod(bets, winBall) {
+        let totalCost = 0, winBetAmount = 0;
+        bets.forEach(b => {
+            totalCost += b.amount;
+            if (b.ball.padStart(2, '0') === winBall.toString().padStart(2, '0') && winBall !== '') {
+                winBetAmount = b.amount;
+            }
+        });
+        return { count: bets.length, cost: totalCost, winBet: winBetAmount, payout: winBetAmount * 47, net: (winBetAmount * 47) - totalCost };
+    }
+
+    function updatePreview() {
+        let betsStr = document.getElementById('betsDetail').value;
+        let winBall = document.getElementById('winBall').value;
+        let res = calculateSinglePeriod(parseBets(betsStr), winBall);
+
+        document.getElementById('preCount').innerText = res.count + ' 个';
+        document.getElementById('preCost').innerText = '$' + res.cost;
+        document.getElementById('preWinBet').innerText = '$' + res.winBet;
+        document.getElementById('prePayout').innerText = '$' + res.payout;
+        document.getElementById('preNet').innerText = (res.net >= 0 ? '+$' : '-$') + Math.abs(res.net);
+        document.getElementById('preNet').className = res.net >= 0 ? 'green' : 'red';
+
+        let historyNetTotal = historyRecords.reduce((sum, r) => sum + r.net, 0);
+        let previewTotalNet = historyNetTotal + res.net;
+        let preTable = document.getElementById('previewTable');
+        let totalRow = document.getElementById('preTotalNetRow');
+        
+        if (!totalRow && preTable) {
+            totalRow = document.createElement('tr');
+            totalRow.id = 'preTotalNetRow';
+            totalRow.style.borderTop = '1px dashed #b8c7be';
+            totalRow.innerHTML = '<td style="font-size: 13px; font-weight: bold; color: #1a1a1a; padding-top: 8px;">累计总盈亏预测：</td><td id="preTotalNet" style="font-size: 14px; font-weight: bold; padding-top: 8px;">$0</td>';
+            preTable.appendChild(totalRow);
+        }
+        if (document.getElementById('preTotalNet')) {
+            document.getElementById('preTotalNet').innerText = (previewTotalNet >= 0 ? '+$' : '-$') + Math.abs(previewTotalNet);
+            document.getElementById('preTotalNet').className = previewTotalNet >= 0 ? 'green' : 'red';
+        }
+    }
+
+    function addRecord() {
+        let date = document.getElementById('recordDate').value;
+        let betsStr = document.getElementById('betsDetail').value;
+        let winBall = document.getElementById('winBall').value;
+        if (!betsStr || !winBall) { alert('请完整输入投注和开奖特码！'); return; }
+
+        let res = calculateSinglePeriod(parseBets(betsStr), winBall);
+        historyRecords.unshift({ id: Date.now(), date: date, betsStr: betsStr, winBall: winBall, cost: res.cost, payout: res.payout, net: res.net });
+        localStorage.setItem('m6_records', JSON.stringify(historyRecords));
+
+        document.getElementById('betsDetail').value = '';
+        document.getElementById('winBall').value = '';
+        document.getElementById('ballDisplayContainer').innerHTML = ''; 
+        document.querySelectorAll('.wave-chk').forEach(cb => cb.checked = false);
+        document.querySelectorAll('.amt-input').forEach(input => input.value = '');
+        
+        updatePreview();
+        renderPage();
+    }
+    // 1. 导出 JSON 完整备份文件
+    function exportBackupJSON() {
+        if (historyRecords.length === 0) { alert('当前没有历史记录可以备份！'); return; }
+        const dataStr = JSON.stringify(historyRecords, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `六合彩记账备份_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // 2. 导入 JSON 备份文件恢复数据
+    function importBackupJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    if (confirm(`检测到 ${imported.length} 条历史记录，导入将覆盖当前数据，确定恢复吗？`)) {
+                        historyRecords = imported;
+                        localStorage.setItem('m6_records', JSON.stringify(historyRecords));
+                        updatePreview();
+                        renderPage();
+                        alert('数据恢复成功！');
+                    }
+                } else {
+                    alert('备份文件格式不正确！');
+                }
+            } catch (err) {
+                alert('文件读取失败，请选择正确的 .json 备份文件。');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    // 3. 导出 CSV 表格供 Excel 查看
+    function exportToExcel() {
+        if (historyRecords.length === 0) { alert('没有记录可供导出！'); return; }
+        let csvContent = "\uFEFF日期,下注组合明细,开奖特码,总投入成本($),中奖总派彩($),当期净盈亏($)\n";
+        historyRecords.forEach(r => { csvContent += r.date + ',' + r.betsStr.replace(/,/g, ';') + ',' + r.winBall + ',' + r.cost + ',' + r.payout + ',' + r.net + '\n'; });
+        
+        let link = document.createElement("a");
+        link.setAttribute("href", URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })));
+        link.setAttribute("download", "六合彩特码账目明细_" + new Date().toISOString().slice(0,10) + ".csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // 展开/收起流水账下注组合明细
+    function toggleBetsDetail(id, btn) {
+        const div = document.getElementById('bets-box-' + id);
+        let betCount = div.getAttribute('data-count');
+        if (div.classList.contains('bets-collapsed')) {
+            div.classList.remove('bets-collapsed');
+            div.classList.add('bets-expanded');
+            btn.innerText = '收起';
+        } else {
+            div.classList.remove('bets-expanded');
+            div.classList.add('bets-collapsed');
+            btn.innerText = `展开 (${betCount}码)`;
+        }
+    }
+
+    function deleteRecord(id) {
+        if(confirm('确定删除这条记录吗？')) { 
+            historyRecords = historyRecords.filter(r => r.id !== id); 
+            localStorage.setItem('m6_records', JSON.stringify(historyRecords));
+            updatePreview();
+            renderPage();
+        }
+    }
+
+    function clearAllData() {
+        if(confirm('🚨 确定彻底清空所有历史流水记录吗？建议清空前先点击“备份数据”。')) { 
+            historyRecords = []; 
+            localStorage.removeItem('m6_records');
+            updatePreview();
+            renderPage();
+        }
+    }
+
+    function getBallColorClass(ballStr) {
+        let f = ballStr.toString().padStart(2, '0');
+        if (redBalls.includes(f)) return 'color:#dc3545;';
+        if (greenBalls.includes(f)) return 'color:#28a745;';
+        if (blueBalls.includes(f)) return 'color:#007aff;';
+        return '';
+    }
+
+    function renderPage() {
+        let tbody = document.getElementById('historyTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        let tc = 0, tp = 0, tn = 0;
+
+        historyRecords.forEach(r => {
+            tc += r.cost; tp += r.payout; tn += r.net;
+            let tr = document.createElement('tr');
+            let colorStyle = getBallColorClass(r.winBall);
+            let sign = r.net >= 0 ? '+$' : '-$';
+            let netClass = r.net >= 0 ? 'green' : 'red';
+            
+            let betItems = r.betsStr.split(/[,，]/).filter(x => x.trim() !== '');
+            let needCollapse = betItems.length > 2;
+            let toggleBtnHtml = needCollapse 
+                ? `<button class="toggle-bets-btn" onclick="toggleBetsDetail(${r.id}, this)">展开 (${betItems.length}码)</button>` 
+                : '';
+
+            tr.innerHTML = `<td style="white-space:nowrap;">${r.date}</td>` +
+                           `<td class="bets-cell"><div id="bets-box-${r.id}" data-count="${betItems.length}" class="${needCollapse ? 'bets-collapsed' : 'bets-expanded'}">${r.betsStr}</div>${toggleBtnHtml}</td>` +
+                           `<td><b style="${colorStyle} font-size:15px;">${r.winBall.toString().padStart(2,'0')}</b></td>` +
+                           `<td>$${r.cost}</td>` +
+                           `<td>$${r.payout}</td>` +
+                           `<td class="${netClass}" style="font-weight:bold;">${sign}${Math.abs(r.net)}</td>` +
+                           `<td><button class="btn-danger" onclick="deleteRecord(${r.id})">删除</button></td>`;
+            tbody.appendChild(tr);
+        });
+        
+        document.getElementById('totalCostAll').innerText = '$' + tc;
+        document.getElementById('totalPayoutAll').innerText = '$' + tp;
+        let nProfitAll = document.getElementById('netProfitAll');
+        nProfitAll.innerText = (tn >= 0 ? '+$' : '-$') + Math.abs(tn);
+        nProfitAll.className = 'stat-val ' + (tn >= 0 ? 'green' : 'red');
+    }
+</script>
+</body>
+</html>
